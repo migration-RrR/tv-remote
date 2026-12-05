@@ -23,6 +23,7 @@ jobs:
           cp native/*.java android/app/src/main/java/com/tvremote/app/
           sed -i '0,/^dependencies {/s//dependencies {\n    implementation "org.bouncycastle:bcpkix-jdk18on:1.78.1"/' android/app/build.gradle
           sed -i '/android.permission.INTERNET/a\    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />\n    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />' android/app/src/main/AndroidManifest.xml
+          sed -i "/^android {/a\    packaging { resources { excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF'] } }" android/app/build.gradle
           npx cap sync android
       - name: Build APK
         working-directory: android
