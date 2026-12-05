@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TV Пульт</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--b:#262626;--t:#eee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:16px;max-width:420px;margin:auto}
+button,input{font:inherit;color:var(--t);background:var(--b);border:0;border-radius:14px;padding:14px}
+button:active{background:#3a3a3a}
+input{width:100%}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.g button{height:64px;font-size:22px}
+.ok{background:#2d6cdf}
+#st{opacity:.7;margin:8px 0;min-height:1.3em}
+.hide{display:none}
+.row{display:flex;gap:8px;margin:8px 0}
+</style></head><body>
+<h2>📺 TV Пульт</h2>
+<div id="st"></div>
+
+<div id="pair">
+  <p>IP телевизора (ТВ: Настройки → Сеть → Wi‑Fi → свойства сети):</p>
+  <input id="ip" inputmode="decimal" placeholder="192.168.1.50">
+  <div class="row"><button id="find" style="flex:1">🔍 Найти ТВ автоматически</button></div>
+  <div id="list"></div>
+  <div class="row"><button id="go" style="flex:1">Подключить</button></div>
+  <div id="cd" class="hide">
+    <p>Введи код с экрана ТВ (6 символов):</p>
+    <input id="code" maxlength="6" autocapitalize="characters" placeholder="A1B2C3">
+    <div class="row"><button id="ok2" class="ok" style="flex:1">Подтвердить</button></div>
+  </div>
+</div>
+
+<div id="rc" class="hide">
+  <div class="g">
+    <button data-k="26">⏻</button><button data-k="19">▲</button><button data-k="164">🔇</button>
+    <button data-k="21">◀</button><button data-k="23" class="ok">OK</button><button data-k="22">▶</button>
+    <button data-k="4">⮌</button><button data-k="20">▼</button><button data-k="3">⌂</button>
+    <button data-k="25">🔉 −</button><button data-k="82">☰</button><button data-k="24">🔊 +</button>
+  </div>
+  <input id="tx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Печатай здесь → уйдёт на ТВ">
+  <div class="row">
+    <button data-k="67" style="flex:1">⌫</button>
+    <button data-k="66" style="flex:1">Enter</button>
+    <button id="rs" style="flex:1">Сброс</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), T=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TvRemote;
+const say=t=>$('st').textContent=t;
+let q=Promise.resolve();
+const key=c=>{navigator.vibrate&&navigator.vibrate(12);q=q.then(()=>T().key({code:c})).catch(e=>say('Ошибка: '+(e.message||e)));return q};
+const view=r=>{$('rc').classList.toggle('hide',!r);$('pair').classList.toggle('hide',r)};
+async function conn(ip){say('Подключаюсь…');try{await T().connect({ip});say('Подключено');view(true)}catch(e){say('Не вышло: '+(e.message||e));view(false)}}
+
+if(!T())say('Открой это в установленном приложении (APK), в браузере пульт не работает.');
+$('ip').value=localStorage.ip||'';
+$('go').onclick=async()=>{
+  const ip=$('ip').value.trim();if(!ip)return;localStorage.ip=ip;say('Жду код на ТВ…');
+  try{await T().pairStart({ip});$('cd').classList.remove('hide');say('Код появился на ТВ')}catch(e){say('Ошибка: '+(e.message||e))}
+};
+$('ok2').onclick=async()=>{
+  try{await T().pairFinish({code:$('code').value.trim()});localStorage.paired=1;conn(localStorage.ip)}catch(e){say('Неверный код или ошибка: '+(e.message||e))}
+};
+$('find').onclick=async()=>{
+  say('Ищу ТВ в сети (4 сек)…');$('list').innerHTML='';
+  try{const r=await T().discover();
+    if(!r.tvs.length)return say('ТВ не найден. Введи IP вручную.');
+    say('Выбери ТВ:');
+    r.tvs.forEach(t=>{const b=document.createElement('button');b.style.cssText='width:100%;margin:4px 0';b.textContent=t.name+' · '+t.ip;
+      b.onclick=()=>{$('ip').value=t.ip;$('go').click()};$('list').appendChild(b)});
+  }catch(e){say('Ошибка поиска: '+(e.message||e))}
+};
+$('rs').onclick=()=>{localStorage.removeItem('paired');view(false);$('cd').classList.add('hide');say('')};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(+b.dataset.k));
+
+// ввод текста: сравниваем старое и новое значение, шлём стирания и новые символы
+const M={' ':62,'.':56,',':55,'-':69,'@':77,'/':76,"'":75,';':74,'=':70,'+':81,'*':17};
+const code=ch=>{ch=ch.toLowerCase();if(ch>='a'&&ch<='z')return 29+ch.charCodeAt(0)-97;if(ch>='0'&&ch<='9')return 7+ +ch;return M[ch]};
+let prev='';
+$('tx').addEventListener('input',e=>{
+  const v=e.target.value;let p=0;while(p<prev.length&&p<v.length&&prev[p]===v[p])p++;
+  for(let i=0;i<prev.length-p;i++)key(67);
+  for(const ch of v.slice(p)){const c=code(ch);if(c)key(c)}
+  prev=v;
+});
+$('tx').addEventListener('keydown',e=>{if(e.key==='Enter')key(66)});
+if(localStorage.paired&&localStorage.ip&&T())conn(localStorage.ip);
+</script></body></html>

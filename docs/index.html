@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV Пульт</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#111;color:#eee;font:16px system-ui,sans-serif;padding:24px;max-width:480px;margin:auto}
+a.b{display:block;text-align:center;background:#2d6cdf;color:#fff;text-decoration:none;border-radius:14px;padding:18px;font-size:18px;margin:20px 0}
+li{margin:8px 0}
+</style></head><body>
+<h1>📺 TV Пульт</h1>
+<p>Пульт для Xiaomi / Android TV по Wi‑Fi.</p>
+<a class="b" id="dl" href="#">⬇ Скачать APK</a>
+<ol>
+<li>Скачай и открой файл, разреши установку из неизвестных источников.</li>
+<li>Телефон и ТВ должны быть в одной Wi‑Fi сети.</li>
+<li>Введи IP телевизора, потом код, который появится на ТВ.</li>
+</ol>
+<script>
+const u=location.hostname.split('.')[0],r=location.pathname.split('/')[1];
+document.getElementById('dl').href='https://github.com/'+u+'/'+r+'/releases/latest/download/tv-remote.apk';
+</script></body></html>
