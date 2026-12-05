@@ -1,0 +1,36 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Capacitor project
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "TV Пульт" com.tvremote.app --web-dir www
+          npx cap add android
+          cp native/*.java android/app/src/main/java/com/tvremote/app/
+          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "org.bouncycastle:bcpkix-jdk18on:1.78.1"/' android/app/build.gradle
+          sed -i '/android.permission.INTERNET/a\    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />\n    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk tv-remote.apk
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest tv-remote.apk --title "TV Пульт (последняя версия)" --notes "Debug APK" 
