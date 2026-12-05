@@ -61,7 +61,7 @@ public class TvRemotePlugin extends Plugin {
       Date from = new Date(System.currentTimeMillis() - 86400000L), to = new Date(from.getTime() + 3650L * 86400000L);
       X509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(n, BigInteger.ONE, from, to, n, kp.getPublic());
       X509Certificate c = new JcaX509CertificateConverter().getCertificate(b.build(new JcaContentSignerBuilder("SHA256withRSA").build(kp.getPrivate())));
-      ks.setKeyEntry("k", kp.getPrivate(), PW, new Certificate[]{c});
+      ks.setKeyEntry("k", kp.getPrivate(), PW, new java.security.cert.Certificate[]{c});
       try (FileOutputStream o = new FileOutputStream(f)) { ks.store(o, PW); }
     }
     KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
