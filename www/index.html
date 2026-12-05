@@ -1,49 +1,90 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
 <title>TV Пульт</title>
 <style>
-:root{color-scheme:dark;--bg:#111;--b:#262626;--t:#eee}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif;padding:16px;max-width:420px;margin:auto}
-button,input{font:inherit;color:var(--t);background:var(--b);border:0;border-radius:14px;padding:14px}
-button:active{background:#3a3a3a}
-input{width:100%}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-.g button{height:64px;font-size:22px}
-.ok{background:#2d6cdf}
-#st{opacity:.7;margin:8px 0;min-height:1.3em}
-.hide{display:none}
-.row{display:flex;gap:8px;margin:8px 0}
+:root{color-scheme:dark;--bg:#0b0d14;--card:#161a26;--card2:#1e2332;--t:#eef1f8;--dim:#8a93aa;--ac:#5b8cff;--ac2:#8b5bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1a2040 0,var(--bg) 60%) fixed;color:var(--t);font:16px system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);max-width:440px;margin:auto;min-height:100vh}
+button,input{font:inherit;color:var(--t);border:0;outline:0}
+button{background:var(--card2);border-radius:18px;padding:0;height:56px;box-shadow:0 4px 14px #0006,inset 0 1px 0 #ffffff12;transition:transform .08s,background .15s;touch-action:manipulation}
+button:active,button.p{transform:scale(.94);background:#2b3350}
+input{width:100%;background:var(--card);border-radius:16px;padding:15px;user-select:text;-webkit-user-select:text}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:19px;margin:0;font-weight:650}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-right:8px}
+.dot.on{background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+#st{color:var(--dim);font-size:14px;min-height:20px;margin:6px 2px}
+.hide{display:none!important}
+.row{display:flex;gap:10px;margin:10px 0}.row>*{flex:1}
+.card{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 8px 30px #0005}
+.round{width:56px;flex:none;border-radius:50%}
+.pw{background:linear-gradient(135deg,#ff5b6e,#c0334a)}
+.tabs{display:flex;background:var(--card);border-radius:16px;padding:4px;margin:6px 0 14px}
+.tabs button{flex:1;height:40px;background:none;box-shadow:none;color:var(--dim);border-radius:12px}
+.tabs button.a{background:var(--card2);color:var(--t)}
+.dpad{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:4px auto;border-radius:50%;background:radial-gradient(circle,#1d2336,#121624);box-shadow:inset 0 2px 8px #0008,0 10px 30px #0006}
+.dpad button{position:absolute;width:34%;height:34%;border-radius:50%;background:none;box-shadow:none;font-size:26px;color:var(--dim)}
+.dpad button:active,.dpad button.p{background:#2b3350;color:var(--t)}
+.dpad .u{top:3%;left:33%}.dpad .d{bottom:3%;left:33%}.dpad .l{left:3%;top:33%}.dpad .r{right:3%;top:33%}
+.dpad .c{left:30%;top:30%;width:40%;height:40%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:700;font-size:20px;box-shadow:0 6px 20px #5b8cff55}
+.pad{width:100%;height:min(62vw,280px);border-radius:26px;background:linear-gradient(160deg,#1b2238,#121624);box-shadow:inset 0 2px 8px #0008;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--dim);touch-action:none;transition:box-shadow .15s}
+.pad.on{box-shadow:inset 0 0 0 2px var(--ac),0 0 30px #5b8cff33}
+.pad b{font-size:54px;color:var(--t);opacity:0;transition:opacity .2s;height:60px}
+.pad small{font-size:13px;text-align:center;padding:0 20px}
+.vol{display:flex;gap:10px;margin:14px 0 4px}
+.vol button{flex:1;font-size:20px}
+#kb{margin-top:10px}
+#find,#go,#ok2,#rs{height:52px}
+.pri{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+#list button{width:100%;margin:6px 0;text-align:left;padding:0 16px}
+p{color:var(--dim);margin:12px 2px 8px}
 </style></head><body>
-<h2>📺 TV Пульт</h2>
+
+<div class="top"><h1><span class="dot" id="dot"></span>TV Пульт</h1><button id="rs" class="hide" style="height:38px;padding:0 14px;font-size:14px;border-radius:12px">Сброс</button></div>
 <div id="st"></div>
 
-<div id="pair">
-  <p>IP телевизора (ТВ: Настройки → Сеть → Wi‑Fi → свойства сети):</p>
-  <input id="ip" inputmode="decimal" placeholder="192.168.1.50">
-  <div class="row"><button id="find" style="flex:1">🔍 Найти ТВ автоматически</button></div>
+<div id="pair" class="card">
+  <button id="find" class="pri" style="width:100%">🔍 Найти ТВ автоматически</button>
   <div id="list"></div>
-  <div class="row"><button id="go" style="flex:1">Подключить</button></div>
+  <p>или введи IP телевизора вручную:</p>
+  <input id="ip" inputmode="decimal" placeholder="192.168.1.50">
+  <div class="row"><button id="go">Подключить</button></div>
   <div id="cd" class="hide">
-    <p>Введи код с экрана ТВ (6 символов):</p>
+    <p>Код с экрана ТВ (6 символов):</p>
     <input id="code" maxlength="6" autocapitalize="characters" placeholder="A1B2C3">
-    <div class="row"><button id="ok2" class="ok" style="flex:1">Подтвердить</button></div>
+    <div class="row"><button id="ok2" class="pri">Подтвердить</button></div>
   </div>
 </div>
 
 <div id="rc" class="hide">
-  <div class="g">
-    <button data-k="26">⏻</button><button data-k="19">▲</button><button data-k="164">🔇</button>
-    <button data-k="21">◀</button><button data-k="23" class="ok">OK</button><button data-k="22">▶</button>
-    <button data-k="4">⮌</button><button data-k="20">▼</button><button data-k="3">⌂</button>
-    <button data-k="25">🔉 −</button><button data-k="82">☰</button><button data-k="24">🔊 +</button>
+  <div class="row" style="align-items:center">
+    <button class="round pw" data-k="26">⏻</button>
+    <div class="tabs" style="margin:0"><button id="t1" class="a">Кнопки</button><button id="t2">Свайп</button></div>
+    <button class="round" data-k="164">🔇</button>
   </div>
-  <input id="tx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Печатай здесь → уйдёт на ТВ">
+
+  <div class="card" style="padding:18px 12px">
+    <div id="m1" class="dpad">
+      <button class="u" data-k="19" data-r>▲</button><button class="d" data-k="20" data-r>▼</button>
+      <button class="l" data-k="21" data-r>◀</button><button class="r" data-k="22" data-r>▶</button>
+      <button class="c" data-k="23">OK</button>
+    </div>
+    <div id="m2" class="pad hide"><b id="arr">▲</b><small>Свайпай пальцем: вверх, вниз, влево, вправо<br>Тап = OK</small></div>
+  </div>
+
   <div class="row">
-    <button data-k="67" style="flex:1">⌫</button>
-    <button data-k="66" style="flex:1">Enter</button>
-    <button id="rs" style="flex:1">Сброс</button>
+    <button data-k="4">⮌ Назад</button><button data-k="3">⌂ Домой</button><button data-k="82">☰ Меню</button>
+  </div>
+  <div class="vol">
+    <button data-k="25" data-r>🔉 −</button><button data-k="24" data-r>🔊 +</button>
+  </div>
+  <button id="kbt" style="width:100%;margin-top:10px">⌨ Клавиатура</button>
+  <div id="kb" class="hide">
+    <input id="tx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Печатай здесь → уйдёт на ТВ">
+    <div class="row"><button data-k="67" data-r>⌫</button><button data-k="66">Enter</button></div>
   </div>
 </div>
 
@@ -51,11 +92,11 @@ input{width:100%}
 const $=id=>document.getElementById(id), T=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TvRemote;
 const say=t=>$('st').textContent=t;
 let q=Promise.resolve();
-const key=c=>{navigator.vibrate&&navigator.vibrate(12);q=q.then(()=>T().key({code:c})).catch(e=>say('Ошибка: '+(e.message||e)));return q};
-const view=r=>{$('rc').classList.toggle('hide',!r);$('pair').classList.toggle('hide',r)};
-async function conn(ip){say('Подключаюсь…');try{await T().connect({ip});say('Подключено');view(true)}catch(e){say('Не вышло: '+(e.message||e));view(false)}}
+const key=c=>{navigator.vibrate&&navigator.vibrate(10);q=q.then(()=>T().key({code:c})).catch(e=>say('Ошибка: '+(e.message||e)));return q};
+const view=r=>{$('rc').classList.toggle('hide',!r);$('pair').classList.toggle('hide',r);$('rs').classList.toggle('hide',!r);$('dot').classList.toggle('on',r)};
+async function conn(ip){say('Подключаюсь…');try{await T().connect({ip});say('');view(true)}catch(e){say('Не вышло: '+(e.message||e));view(false)}}
 
-if(!T())say('Открой это в установленном приложении (APK), в браузере пульт не работает.');
+if(!T())say('Открой в установленном приложении (APK), в браузере пульт не работает.');
 $('ip').value=localStorage.ip||'';
 $('go').onclick=async()=>{
   const ip=$('ip').value.trim();if(!ip)return;localStorage.ip=ip;say('Жду код на ТВ…');
@@ -69,14 +110,36 @@ $('find').onclick=async()=>{
   try{const r=await T().discover();
     if(!r.tvs.length)return say('ТВ не найден. Введи IP вручную.');
     say('Выбери ТВ:');
-    r.tvs.forEach(t=>{const b=document.createElement('button');b.style.cssText='width:100%;margin:4px 0';b.textContent=t.name+' · '+t.ip;
+    r.tvs.forEach(t=>{const b=document.createElement('button');b.textContent='📺 '+t.name+' · '+t.ip;
       b.onclick=()=>{$('ip').value=t.ip;$('go').click()};$('list').appendChild(b)});
   }catch(e){say('Ошибка поиска: '+(e.message||e))}
 };
 $('rs').onclick=()=>{localStorage.removeItem('paired');view(false);$('cd').classList.add('hide');say('')};
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(+b.dataset.k));
 
-// ввод текста: сравниваем старое и новое значение, шлём стирания и новые символы
+// кнопки: срабатывают сразу при касании, стрелки и громкость повторяются при удержании
+document.querySelectorAll('[data-k]').forEach(b=>{
+  let t1,t2;const c=+b.dataset.k,stop=()=>{clearTimeout(t1);clearInterval(t2);b.classList.remove('p')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('p');key(c);
+    if(b.hasAttribute('data-r'))t1=setTimeout(()=>t2=setInterval(()=>key(c),110),380)});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));
+});
+
+// вкладки
+const tab=n=>{$('m1').classList.toggle('hide',n!==1);$('m2').classList.toggle('hide',n!==2);$('t1').classList.toggle('a',n===1);$('t2').classList.toggle('a',n===2);localStorage.tab=n};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);tab(+localStorage.tab||1);
+
+// свайп-панель: свайп = стрелка (длинный свайп шлёт несколько), тап = OK
+const pad=$('m2');let sx=null,sy,t0,moved,ft;
+const flash=a=>{const x=$('arr');x.textContent=a;x.style.opacity=1;clearTimeout(ft);ft=setTimeout(()=>x.style.opacity=0,250)};
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;t0=Date.now();moved=false;pad.classList.add('on')});
+pad.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.hypot(dx,dy)>36){moved=true;const h=Math.abs(dx)>Math.abs(dy);
+    key(h?(dx>0?22:21):(dy>0?20:19));flash(h?(dx>0?'▶':'◀'):(dy>0?'▼':'▲'));sx=e.clientX;sy=e.clientY}});
+const end=()=>{if(sx!=null&&!moved&&Date.now()-t0<400){key(23);flash('OK')}sx=null;pad.classList.remove('on')};
+pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+
+// клавиатура
+$('kbt').onclick=()=>{const h=$('kb').classList.toggle('hide');if(!h)$('tx').focus()};
 const M={' ':62,'.':56,',':55,'-':69,'@':77,'/':76,"'":75,';':74,'=':70,'+':81,'*':17};
 const code=ch=>{ch=ch.toLowerCase();if(ch>='a'&&ch<='z')return 29+ch.charCodeAt(0)-97;if(ch>='0'&&ch<='9')return 7+ +ch;return M[ch]};
 let prev='';
